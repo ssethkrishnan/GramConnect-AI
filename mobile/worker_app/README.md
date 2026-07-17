@@ -5,18 +5,22 @@ work list, work-order detail, start work, add photo/location evidence,
 complete or report blockage, and offline synchronization status - talking
 to the [backend](../../backend) API.
 
-> **Not verified in this environment** - there is no Flutter SDK installed
-> here, so this has not been run through `flutter pub get` / `flutter
-> analyze` / `flutter run`. Treat it as a structurally-complete starting
-> point, not a build-verified deliverable. Do that verification pass before
-> relying on it.
+> **Verified with Flutter 3.44.6 (stable):** `flutter pub get`, `flutter
+> analyze` (0 issues) and `flutter test` (widget smoke test boots the app to
+> the login screen) all pass. Not run through `flutter run` against a real
+> device/emulator, and the offline sync queue's interaction with the backend
+> is untested end-to-end - see "Known gaps" below.
 
 ## First-time setup
 
+The `android/` and `ios/` platform folders are committed (generated via
+`flutter create .`, Linux/macOS/Windows/web targets were dropped since Phase
+1 only ships mobile apps):
+
 ```bash
-flutter create . --org org.gramconnect --project-name gramconnect_worker
 flutter pub get
 flutter analyze
+flutter test
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 ```
 

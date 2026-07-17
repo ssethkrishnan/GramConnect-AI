@@ -36,7 +36,7 @@ class WorkOrderDetailScreen extends ConsumerWidget {
         );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved locally - will sync when online')),
+        const SnackBar(content: Text('Saved locally - will sync when online')),
       );
       ref.invalidate(myWorkOrdersProvider);
     }

@@ -115,7 +115,7 @@ class _CreateComplaintScreenState extends ConsumerState<CreateComplaintScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
-            value: _draft.category.isEmpty ? _categories.first : _draft.category,
+            initialValue: _draft.category.isEmpty ? _categories.first : _draft.category,
             decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
             items: _categories
                 .map((category) => DropdownMenuItem(value: category, child: Text(category)))
