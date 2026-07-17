@@ -1,18 +1,10 @@
-import {
-  Column,
-  Entity,
-  Index,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, Unique } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 import { RoleCode } from '../../common/enums/role.enum';
 
 @Entity('panchayats')
 export class Panchayat {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ type: 'varchar', length: 255 })
@@ -45,7 +37,10 @@ export class Ward extends BaseEntity {
   @Column({ name: 'ward_number', type: 'int' })
   wardNumber: number;
 
+  // Reuses BaseEntity's panchayat_id (tenant column) rather than letting
+  // TypeORM create its own shadow join column.
   @ManyToOne(() => Panchayat, (panchayat) => panchayat.wards)
+  @JoinColumn({ name: 'panchayat_id' })
   panchayat: Panchayat;
 }
 
@@ -61,7 +56,7 @@ export class TenantSetting extends BaseEntity {
 
 @Entity('roles')
 export class Role {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ type: 'enum', enum: RoleCode, unique: true })
@@ -93,7 +88,7 @@ export class User extends BaseEntity {
 @Entity('user_roles')
 @Unique(['userId', 'roleId'])
 export class UserRole {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ name: 'user_id', type: 'uuid' })
@@ -105,16 +100,22 @@ export class UserRole {
   @Column({ name: 'panchayat_id', type: 'uuid' })
   panchayatId: string;
 
+  // Both relations reuse the scalar user_id/role_id columns above rather
+  // than letting TypeORM create its own shadow "userId"/"roleId" join
+  // columns - without this, `.find({ relations: ['role'] })` silently
+  // returns role: null because the shadow column is never populated.
   @ManyToOne(() => User, (user) => user.userRoles)
+  @JoinColumn({ name: 'user_id' })
   user: User;
 
   @ManyToOne(() => Role)
+  @JoinColumn({ name: 'role_id' })
   role: Role;
 }
 
 @Entity('otp_sessions')
 export class OtpSession {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ type: 'varchar', length: 20 })

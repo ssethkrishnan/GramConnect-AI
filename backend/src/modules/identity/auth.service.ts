@@ -102,7 +102,6 @@ export class AuthService {
           }),
         );
       }
-      user.userRoles = [];
     }
 
     user.lastLoginAt = new Date();

@@ -1,9 +1,9 @@
-import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 
 @Entity('audit_events')
 @Index(['panchayatId', 'createdAt'])
 export class AuditEvent {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ name: 'panchayat_id', type: 'uuid' })
@@ -30,7 +30,7 @@ export class AuditEvent {
 
 @Entity('data_exports')
 export class DataExport {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ name: 'panchayat_id', type: 'uuid' })
@@ -51,7 +51,7 @@ export class DataExport {
 
 @Entity('approval_requests')
 export class ApprovalRequest {
-  @PrimaryGeneratedColumn('uuid')
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Column({ name: 'panchayat_id', type: 'uuid' })

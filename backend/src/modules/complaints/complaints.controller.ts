@@ -160,7 +160,9 @@ export class AdminComplaintsController {
   constructor(private readonly complaintsService: ComplaintsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'All complaints in the caller panchayat, filterable by status/category' })
+  @ApiOperation({
+    summary: 'All complaints in the caller panchayat, filterable by status/category',
+  })
   list(@CurrentUser() user: AuthenticatedUser, @Query() query: AdminComplaintsQueryDto) {
     return this.complaintsService.listForAdmin(user.panchayatId, query);
   }

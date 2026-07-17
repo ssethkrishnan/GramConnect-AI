@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Index, UpdateDateColumn } from 'typeorm';
 
 /**
  * Every business table in the plan carries: id, panchayat_id, created_at,
@@ -7,7 +7,10 @@ import { Column, CreateDateColumn, Index, PrimaryGeneratedColumn, UpdateDateColu
  * see TenantScopedService.
  */
 export abstract class BaseEntity {
-  @PrimaryGeneratedColumn('uuid')
+  // gen_random_uuid() is built into Postgres 13+ core - unlike
+  // uuid_generate_v4() (TypeORM's default for PrimaryGeneratedColumn('uuid')),
+  // it needs no extension and no elevated DB privileges to enable.
+  @Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })
   id: string;
 
   @Index()
