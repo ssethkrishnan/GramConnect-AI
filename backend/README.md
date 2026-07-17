@@ -31,11 +31,41 @@ npm run migration:generate -- src/database/migrations/InitSchema
 npm run migration:run
 ```
 
+**Verified against a real Postgres 18 instance** (`src/database/migrations/`):
+`InitSchema` (33 tables, indexes, FKs) and `SeedRoles` (one row per `RoleCode`),
+both round-tripped through `migration:run` / `migration:revert` / `migration:run`
+again, plus a live OTP login → JWT → protected-endpoint → complaint-submission
+smoke test. Two real bugs were caught and fixed in the process:
+
+- Primary keys used `@PrimaryGeneratedColumn('uuid')`, whose Postgres default
+  (`uuid_generate_v4()`) requires the `uuid-ossp` extension - which the app's
+  own DB role usually can't enable itself (managed Postgres restricts `CREATE
+  EXTENSION` to admins). Switched every primary key to an explicit
+  `@Column('uuid', { primary: true, default: () => 'gen_random_uuid()' })`,
+  using Postgres's built-in (13+) `gen_random_uuid()` instead - no extension,
+  no elevated privileges needed.
+- Several `@ManyToOne` relations (`UserRole.user`, `UserRole.role`,
+  `Ward.panchayat`, `CitizenProfile.household`) were declared without
+  `@JoinColumn`, so TypeORM created its own shadow join column (e.g. a
+  camelCase `"roleId"` column) instead of reusing the existing snake_case FK
+  column (`role_id`). Result: relations always resolved to `null` even though
+  the scalar FK column was populated correctly. Fixed by adding explicit
+  `@JoinColumn({ name: '<existing_column>' })` to each. If you add a new
+  `@ManyToOne` alongside a manual FK column elsewhere, do the same.
+
+Two Postgres permissions came up that a plain `CREATE DATABASE ... OWNER
+gramconnect` doesn't grant on PG15+: database ownership does **not** imply
+schema ownership. Also needed, once, as the postgres superuser:
+
+```sql
+GRANT ALL ON SCHEMA public TO gramconnect;
+```
+
 ## Seeding roles
 
 `roles` must contain a row per `RoleCode` (`src/common/enums/role.enum.ts`) before
-OTP login can assign the default `citizen` role to a new user. Seed this manually
-or via a migration before first use.
+OTP login can assign the default `citizen` role to a new user - see the
+`SeedRoles` migration above, which handles this automatically via `migration:run`.
 
 ## Module map
 

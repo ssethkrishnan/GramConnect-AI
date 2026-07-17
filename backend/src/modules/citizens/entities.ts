@@ -1,4 +1,4 @@
-import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 
 @Entity('households')
@@ -54,6 +54,10 @@ export class CitizenProfile extends BaseEntity {
   @Column({ name: 'is_household_head', type: 'boolean', default: false })
   isHouseholdHead: boolean;
 
+  // Reuses the household_id column above rather than letting TypeORM
+  // create its own shadow join column (see modules/identity/entities.ts
+  // for the bug this avoids).
   @ManyToOne(() => Household, (household) => household.members)
+  @JoinColumn({ name: 'household_id' })
   household: Household;
 }
