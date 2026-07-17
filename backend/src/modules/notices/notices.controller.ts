@@ -43,3 +43,18 @@ export class NoticesController {
     return this.noticesService.publish(user.panchayatId, id, user.id);
   }
 }
+
+/** Draft/scheduled/published notices for the review queue - plan section 4. */
+@ApiTags('notices-admin')
+@ApiBearerAuth()
+@Roles(RoleCode.PANCHAYAT_OFFICIAL, RoleCode.DISTRICT_ADMINISTRATOR)
+@Controller('admin/notices')
+export class AdminNoticesController {
+  constructor(private readonly noticesService: NoticesService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'All notices for the caller panchayat regardless of status' })
+  list(@CurrentUser() user: AuthenticatedUser, @Query() query: PaginationQueryDto) {
+    return this.noticesService.listForAdmin(user.panchayatId, query);
+  }
+}

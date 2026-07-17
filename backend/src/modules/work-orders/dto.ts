@@ -42,4 +42,9 @@ export class SubmitEvidenceDto {
   @ApiProperty()
   @IsDateString()
   occurredAt: string;
+
+  @ApiPropertyOptional({ description: 'Client-generated id for offline retry-safety' })
+  @IsOptional()
+  @IsUUID()
+  clientRef?: string;
 }

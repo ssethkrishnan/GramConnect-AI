@@ -4,7 +4,12 @@ import { FindOptionsWhere, Repository } from 'typeorm';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { TenantScopedService } from '../../common/services/tenant-scoped.service';
 import { ALLOWED_TRANSITIONS, ComplaintStatus } from './complaint-status.enum';
-import { AssignComplaintDto, CreateComplaintDto, SubmitFeedbackDto } from './dto';
+import {
+  AdminComplaintsQueryDto,
+  AssignComplaintDto,
+  CreateComplaintDto,
+  SubmitFeedbackDto,
+} from './dto';
 import { Complaint, ComplaintAssignment, ComplaintEvent, ComplaintFeedback } from './entities';
 
 /**
@@ -45,6 +50,42 @@ export class ComplaintsService extends TenantScopedService<Complaint> {
 
   listForCitizen(panchayatId: string, citizenId: string, query: PaginationQueryDto) {
     return this.paginate(panchayatId, query, { citizenId } as FindOptionsWhere<Complaint>);
+  }
+
+  getById(panchayatId: string, complaintId: string): Promise<Complaint> {
+    return this.findOneOrFail(panchayatId, complaintId);
+  }
+
+  /** Panchayat-wide view for officials/supervisors - plan section 4's complaint dashboard. */
+  listForAdmin(panchayatId: string, query: AdminComplaintsQueryDto) {
+    const where: FindOptionsWhere<Complaint> = {};
+    if (query.status) {
+      where.lifecycleStatus = query.status;
+    }
+    if (query.category) {
+      where.category = query.category;
+    }
+    return this.paginate(panchayatId, query, where);
+  }
+
+  /** Counts by lifecycle status, backing GET /admin/reports/complaints (plan section 6). */
+  async statusSummary(panchayatId: string): Promise<Record<ComplaintStatus, number>> {
+    const rows = await this.repository
+      .createQueryBuilder('complaint')
+      .select('complaint.lifecycleStatus', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .where('complaint.panchayatId = :panchayatId', { panchayatId })
+      .groupBy('complaint.lifecycleStatus')
+      .getRawMany<{ status: ComplaintStatus; count: string }>();
+
+    const summary = Object.values(ComplaintStatus).reduce(
+      (acc, status) => ({ ...acc, [status]: 0 }),
+      {} as Record<ComplaintStatus, number>,
+    );
+    rows.forEach((row) => {
+      summary[row.status] = parseInt(row.count, 10);
+    });
+    return summary;
   }
 
   async transition(

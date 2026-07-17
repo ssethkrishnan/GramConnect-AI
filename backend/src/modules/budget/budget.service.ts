@@ -122,6 +122,11 @@ export class BudgetService {
     return this.importErrors.find({ where: { budgetImportId: importId, panchayatId } });
   }
 
+  /** Import history for the reconciliation view (plan section 4). */
+  async listImports(panchayatId: string): Promise<BudgetImport[]> {
+    return this.imports.find({ where: { panchayatId }, order: { createdAt: 'DESC' } });
+  }
+
   /** Public read-only dashboard - plan section 4. */
   async publicDashboard(panchayatId: string, year?: number) {
     const period = year

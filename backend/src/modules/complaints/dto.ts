@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -10,6 +11,8 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { ComplaintStatus } from './complaint-status.enum';
 
 export class CreateComplaintDto {
   @ApiProperty()
@@ -70,4 +73,16 @@ export class SubmitFeedbackDto {
   @IsOptional()
   @IsString()
   comment?: string;
+}
+
+export class AdminComplaintsQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: ComplaintStatus })
+  @IsOptional()
+  @IsIn(Object.values(ComplaintStatus))
+  status?: ComplaintStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  category?: string;
 }
