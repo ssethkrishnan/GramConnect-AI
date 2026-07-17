@@ -1,0 +1,1 @@
+Migrations go here, generated via `npm run migration:generate -- src/database/migrations/<Name>`.
