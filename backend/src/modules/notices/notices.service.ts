@@ -90,6 +90,11 @@ export class NoticesService extends TenantScopedService<Notice> {
     } as FindOptionsWhere<Notice>);
   }
 
+  /** All notices regardless of status - officials reviewing drafts/scheduled items before publish. */
+  listForAdmin(panchayatId: string, query: PaginationQueryDto) {
+    return this.paginate(panchayatId, query);
+  }
+
   async getWithContent(panchayatId: string, noticeId: string) {
     const notice = await this.findOneOrFail(panchayatId, noticeId);
     const translations = await this.translations.find({ where: { noticeId, panchayatId } });

@@ -8,6 +8,7 @@ import { AuthenticatedUser } from '../../common/interfaces/authenticated-request
 import { ComplaintStatus } from './complaint-status.enum';
 import { ComplaintsService } from './complaints.service';
 import {
+  AdminComplaintsQueryDto,
   AssignComplaintDto,
   CreateComplaintDto,
   SubmitFeedbackDto,
@@ -141,5 +142,44 @@ export class ComplaintsController {
     @Body() dto: SubmitFeedbackDto,
   ) {
     return this.complaintsService.submitFeedback(user.panchayatId, id, user.id, dto);
+  }
+}
+
+/**
+ * Panchayat-wide complaint dashboard for officials/supervisors (plan
+ * section 4: "Complaint dashboard and filtering"; section 6: GET
+ * /admin/reports/complaints). Kept separate from ComplaintsController so
+ * the citizen-facing GET /complaints (own complaints only) can't be
+ * confused with this unrestricted-by-citizen view.
+ */
+@ApiTags('complaints-admin')
+@ApiBearerAuth()
+@Roles(RoleCode.PANCHAYAT_OFFICIAL, RoleCode.SUPERVISOR, RoleCode.DISTRICT_ADMINISTRATOR)
+@Controller('admin/complaints')
+export class AdminComplaintsController {
+  constructor(private readonly complaintsService: ComplaintsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'All complaints in the caller panchayat, filterable by status/category' })
+  list(@CurrentUser() user: AuthenticatedUser, @Query() query: AdminComplaintsQueryDto) {
+    return this.complaintsService.listForAdmin(user.panchayatId, query);
+  }
+
+  @Get('summary')
+  @ApiOperation({ summary: 'Complaint counts by lifecycle status' })
+  summary(@CurrentUser() user: AuthenticatedUser) {
+    return this.complaintsService.statusSummary(user.panchayatId);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Full complaint detail for the admin dashboard' })
+  detail(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.complaintsService.getById(user.panchayatId, id);
+  }
+
+  @Get(':id/timeline')
+  @ApiOperation({ summary: 'Full status timeline for a complaint' })
+  timeline(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.complaintsService.timeline(user.panchayatId, id);
   }
 }

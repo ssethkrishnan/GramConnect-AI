@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ComplaintsController } from './complaints.controller';
+import { AdminComplaintsController, ComplaintsController } from './complaints.controller';
 import { ComplaintsService } from './complaints.service';
 import {
   Complaint,
@@ -20,7 +20,7 @@ import {
       ComplaintFeedback,
     ]),
   ],
-  controllers: [ComplaintsController],
+  controllers: [ComplaintsController, AdminComplaintsController],
   providers: [ComplaintsService],
   exports: [TypeOrmModule, ComplaintsService],
 })

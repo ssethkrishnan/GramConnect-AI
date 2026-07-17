@@ -67,6 +67,15 @@ export class WorkOrdersService extends TenantScopedService<WorkOrder> {
     workerId: string,
     dto: SubmitEvidenceDto,
   ): Promise<WorkerCheckin> {
+    if (dto.clientRef) {
+      const existing = await this.checkins.findOne({
+        where: { panchayatId, clientRef: dto.clientRef },
+      });
+      if (existing) {
+        return existing;
+      }
+    }
+
     await this.findOneOrFail(panchayatId, workOrderId);
     const checkin = this.checkins.create({
       panchayatId,
@@ -76,6 +85,7 @@ export class WorkOrdersService extends TenantScopedService<WorkOrder> {
       longitude: dto.longitude,
       photoStorageKey: dto.photoStorageKey ?? null,
       occurredAt: new Date(dto.occurredAt),
+      clientRef: dto.clientRef ?? null,
       createdBy: workerId,
       updatedBy: workerId,
     });

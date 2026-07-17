@@ -79,4 +79,7 @@ export class WorkerCheckin extends BaseEntity {
 
   @Column({ name: 'occurred_at', type: 'timestamptz' })
   occurredAt: Date;
+
+  @Column({ name: 'client_ref', type: 'uuid', nullable: true })
+  clientRef: string | null;
 }

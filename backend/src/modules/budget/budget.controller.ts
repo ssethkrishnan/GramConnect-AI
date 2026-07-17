@@ -47,6 +47,14 @@ export class BudgetController {
     return this.budgetService.importErrorReport(user.panchayatId, id);
   }
 
+  @Get('budget-imports')
+  @ApiBearerAuth()
+  @Roles(RoleCode.PANCHAYAT_OFFICIAL, RoleCode.DISTRICT_ADMINISTRATOR)
+  @ApiOperation({ summary: 'Import history for the caller panchayat' })
+  listImports(@CurrentUser() user: AuthenticatedUser) {
+    return this.budgetService.listImports(user.panchayatId);
+  }
+
   @Get('budget-dashboard')
   @Public()
   @ApiOperation({ summary: 'Public read-only budget dashboard for a panchayat' })
